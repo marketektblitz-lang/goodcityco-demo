@@ -2,7 +2,6 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './pub/Layout'
 import { Home, Services, ServiceDetail, Work, WorkDetail, Team, Careers, Contact, Privacy } from './pub/pages'
 import { ToastHost } from './components/ui'
-import Login from './bo/Login'
 import AppLayout from './bo/AppLayout'
 import Dashboard from './bo/Dashboard'
 import Pipeline from './bo/Pipeline'
@@ -36,7 +35,7 @@ export default function App() {
             <Route path="contact" element={<Contact />} />
             <Route path="privacy" element={<Privacy />} />
           </Route>
-          <Route path="login" element={<Login />} />
+          <Route path="login" element={<Navigate to="/app" replace />} />
           <Route path="portal/:id" element={<Portal />} />
           <Route path="pay/:id" element={<Pay />} />
           <Route path="app" element={<AppLayout />}>

@@ -19,4 +19,3 @@ export function resetDemo() { state = seed(); try { localStorage.setItem(KEY, JS
 window.addEventListener('storage', e => { if (e.key === KEY) { state = load(); emit() } })
 export const getState = () => state
 export function useStore(): State { return useSyncExternalStore(cb => { subs.add(cb); return () => { subs.delete(cb) } }, () => state) }
-export const isAuthed = () => localStorage.getItem('gcc-auth') === '1'

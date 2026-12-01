@@ -148,7 +148,7 @@ export function Contact() {
     toast('Inquiry received'); setDone({ ref })
   }
   if (done) return (<Section><div className="mx-auto max-w-xl text-center"><CheckCircle2 className="mx-auto text-coral" size={44} /><h1 className="mt-4 font-serif text-3xl font-semibold">Thank you, {f.name.split(' ')[0]}.</h1><p className="mt-3 text-slate2">We received your request (reference <b>{done.ref}</b>) and a principal will reply within one business day.</p>
-    <div className="mt-6 rounded-xl bg-mist p-4 text-left text-sm"><b>Demo note:</b> this submission just landed in the back office as a new lead in the <i>New inquiry</i> column. <Link className="font-medium text-coral underline" to="/login">Log in</Link> and open Pipeline to see it.</div>
+    <div className="mt-6 rounded-xl bg-mist p-4 text-left text-sm"><b>Demo note:</b> this submission just landed in the back office as a new lead in the <i>New inquiry</i> column. <Link className="font-medium text-coral underline" to="/app/pipeline">Open Pipeline</Link> to see it.</div>
     <div className="mt-6 flex justify-center gap-3"><Link to="/" className="btn btn-ghost">Back to home</Link><button className="btn btn-dark" onClick={() => { setDone(null); setF(x => ({ ...x, message: '' })) }}>Send another</button></div></div></Section>)
   return (<>
     <PageIntro eyebrow="Contact" title="Say hello — tell us what you are working on" text="Request a proposal, ask about contract staffing, or send a general question. We reply within one business day." />
@@ -167,7 +167,7 @@ export function Contact() {
         <div className="sm:col-span-2"><button className="btn btn-primary px-6 py-2.5">Send request</button><span className="ml-3 text-xs text-slate2">Demo form: submissions go to the demo back office only.</span></div>
       </form>
       <aside className="space-y-5 text-sm"><div className="card p-5"><div className="font-semibold">{settings.company.name}</div><p className="mt-2 text-slate2">816 Hamilton Street, Third Floor<br />Redwood City, CA 94063</p><p className="mt-3"><a className="font-medium text-coral" href="tel:6503330248">650.333.0248</a><br /><a className="font-medium text-coral" href="tel:4158458344">415.845.8344</a></p><p className="mt-3 text-slate2">Formerly Neal Martin &amp; Associates</p></div>
-        <div className="card p-5"><div className="font-semibold">Already a client?</div><p className="mt-1 text-slate2">View project status, hearings and invoices in your portal.</p><Link to="/login" className="btn btn-ghost mt-3">Client login</Link></div></aside>
+        <div className="card p-5"><div className="font-semibold">Already a client?</div><p className="mt-1 text-slate2">View project status, hearings and invoices in your portal.</p><Link to="/portal/p1" className="btn btn-ghost mt-3">Client login</Link></div></aside>
     </div></Section></>)
 }
 export function Privacy() {

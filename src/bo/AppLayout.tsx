@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, Target, FolderKanban, CalendarDays, Clock, FileSpreadsheet, Receipt, Home, Users, BarChart3, UserCog, Settings, Plus, Menu, X, LogOut, ExternalLink } from 'lucide-react'
-import { isAuthed, useStore } from '../lib/store'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { LayoutDashboard, Target, FolderKanban, CalendarDays, Clock, FileSpreadsheet, Receipt, Home, Users, BarChart3, UserCog, Settings, Plus, Menu, X, ExternalLink } from 'lucide-react'
+import { useStore } from '../lib/store'
 import { Logo } from '../pub/Layout'
 import { Avatar } from '../components/ui'
 import { cx } from '../lib/util'
@@ -16,7 +16,6 @@ export default function AppLayout() {
   const [open, setOpen] = useState(false); const [plus, setPlus] = useState(false)
   const loc = useLocation(); const nav = useNavigate(); const { settings } = useStore()
   useEffect(() => { setOpen(false); setPlus(false); window.scrollTo(0, 0) }, [loc.pathname, loc.search])
-  if (!isAuthed()) return <Navigate to="/login" replace />
   const go = (p: string) => { setPlus(false); nav(p) }
   const Side = (
     <div className="flex h-full flex-col bg-ink text-white/80">
@@ -25,8 +24,7 @@ export default function AppLayout() {
         {NAV.map(([to, label, I]) => <NavLink key={to} to={to} end={to === '/app'} className={({ isActive }) => cx('flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium', isActive ? 'bg-coral text-white' : 'hover:bg-white/10')}><I size={17} />{label}</NavLink>)}
       </nav>
       <div className="space-y-1 border-t border-white/10 p-3 text-sm">
-        <Link to="/" className="flex items-center gap-2 rounded px-2 py-2 hover:bg-white/10"><ExternalLink size={15} />View public site</Link>
-        <button onClick={() => { localStorage.removeItem('gcc-auth'); nav('/login') }} className="flex w-full items-center gap-2 rounded px-2 py-2 hover:bg-white/10"><LogOut size={15} />Sign out</button>
+        <Link to="/" className="flex items-center gap-2 rounded px-2 py-2 hover:bg-white/10"><ExternalLink size={15} />Back to website</Link>
       </div>
     </div>
   )

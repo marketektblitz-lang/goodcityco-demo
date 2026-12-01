@@ -18,7 +18,7 @@ export default function Layout() {
   useEffect(() => { setOpen(false); window.scrollTo(0, 0) }, [loc.pathname])
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="bg-ink px-4 py-1.5 text-center text-xs text-white/80">Demo concept for Good City Company — not the live website. <Link className="underline hover:text-white" to="/login">Open the back-office demo</Link></div>
+      <div className="bg-ink px-4 py-1.5 text-center text-xs text-white/80">Demo concept for Good City Company — not the live website. <Link className="underline hover:text-white" to="/app">Open the back-office demo</Link></div>
       <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Link to="/" aria-label="Good City Company home"><Logo /></Link>
@@ -26,7 +26,7 @@ export default function Layout() {
             {NAV.map(([to, l]) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cx('rounded-md px-3 py-2 text-sm font-medium', isActive ? 'text-coral' : 'text-ink hover:text-coral')}>{l}</NavLink>)}
           </nav>
           <div className="hidden items-center gap-2 lg:flex">
-            <Link to="/login" className="btn btn-ghost">Client &amp; staff login</Link>
+            <Link to="/app" className="btn btn-ghost">Client &amp; staff login</Link>
             <Link to="/contact?topic=proposal" className="btn btn-primary">Request a proposal</Link>
           </div>
           <button className="rounded p-2 lg:hidden" aria-label="Menu" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
@@ -34,7 +34,7 @@ export default function Layout() {
         {open && (
           <div className="border-t border-line bg-white px-4 py-3 lg:hidden">
             {NAV.map(([to, l]) => <NavLink key={to} to={to} end={to === '/'} className="block rounded-md px-2 py-2.5 text-base font-medium">{l}</NavLink>)}
-            <div className="mt-2 flex gap-2"><Link to="/login" className="btn btn-ghost flex-1">Login</Link><Link to="/contact?topic=proposal" className="btn btn-primary flex-1">Request a proposal</Link></div>
+            <div className="mt-2 flex gap-2"><Link to="/app" className="btn btn-ghost flex-1">Login</Link><Link to="/contact?topic=proposal" className="btn btn-primary flex-1">Request a proposal</Link></div>
           </div>
         )}
       </header>
