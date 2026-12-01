@@ -1,0 +1,55 @@
+import { useState } from 'react'
+import { Plus } from 'lucide-react'
+import { useStore, update } from '../lib/store'
+import type { Applicant, BmrUnit } from '../lib/types'
+import { Badge, Confirm, Field, Modal, PageHeader, Stat, Table, Tabs, useToast, statusTone } from '../components/ui'
+import { addDays, diffDays, fmtDate, money, today, uid } from '../lib/util'
+
+const TABS = ['Unit inventory', 'Waitlist', 'Annual compliance'] as const
+const UST: BmrUnit['status'][] = ['Occupied', 'Vacant — listing', 'In lease-up', 'Resale pending']
+const AST: Applicant['status'][] = ['Waitlisted', 'Pre-qualified', 'Offered', 'Placed', 'Withdrawn']
+export default function Housing() {
+  const s = useStore(); const toast = useToast(); const [tab, setTab] = useState<(typeof TABS)[number]>('Unit inventory'); const [m, setM] = useState<null | 'unit' | 'app'>(null); const [offer, setOffer] = useState<string | null>(null); const [recert, setRecert] = useState<string | null>(null)
+  const [u, setU] = useState({ address: '', jurisdiction: 'County of Alder Valley', ami: 'Low' as BmrUnit['ami'], bedrooms: 2, type: 'Rental' as BmrUnit['type'] })
+  const [a, setA] = useState({ name: '', email: '', household: 2, income: 60000, ami: 'Low' as Applicant['ami'], preference: 'Local resident' })
+  const overdue = s.units.filter(x => x.recertDue < today() && x.status === 'Occupied'); const soon = s.units.filter(x => x.status === 'Occupied' && diffDays(x.recertDue, today()) >= 0 && diffDays(x.recertDue, today()) <= 60)
+  const vacant = s.units.filter(x => x.status === 'Vacant — listing')
+  const setUnit = (id: string, fn: (u: BmrUnit) => void) => update(st => fn(st.units.find(x => x.id === id)!))
+  const setApp = (id: string, fn: (a: Applicant) => void) => update(st => fn(st.applicants.find(x => x.id === id)!))
+  const ap = s.applicants.find(x => x.id === offer)
+  return (
+    <div>
+      <PageHeader title="Housing programs" sub="Below-market-rate (BMR) unit inventory, waitlists and annual compliance for the programs we administer." actions={<button className="btn btn-primary" onClick={() => setM(tab === 'Waitlist' ? 'app' : 'unit')}><Plus size={16} />{tab === 'Waitlist' ? 'Add applicant' : 'Add unit'}</button>} />
+      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4"><Stat label="Units monitored" value={s.units.length} /><Stat label="Vacant / in lease-up" value={s.units.filter(x => x.status.startsWith('Vacant') || x.status === 'In lease-up').length} /><Stat label="Recerts overdue" value={overdue.length} onClick={() => setTab('Annual compliance')} /><Stat label="Applicants waiting" value={s.applicants.filter(x => ['Waitlisted', 'Pre-qualified'].includes(x.status)).length} onClick={() => setTab('Waitlist')} /></div>
+      <Tabs tabs={TABS} value={tab} onChange={setTab} />
+      {tab === 'Unit inventory' && <Table><thead className="border-b border-line"><tr><th className="th">Unit</th><th className="th">Jurisdiction</th><th className="th">AMI</th><th className="th">BR</th><th className="th">Type</th><th className="th">Status</th><th className="th">Household</th><th className="th">Restriction ends</th></tr></thead>
+        <tbody className="divide-y divide-line">{s.units.map(x => <tr key={x.id}><td className="td font-medium">{x.address}</td><td className="td text-xs">{x.jurisdiction}</td><td className="td"><Badge tone="blue">{x.ami}</Badge></td><td className="td">{x.bedrooms}</td><td className="td">{x.type}</td>
+          <td className="td"><select aria-label="Unit status" className="inp py-1 text-xs" value={x.status} onChange={e => setUnit(x.id, q => { q.status = e.target.value as BmrUnit['status'] })}>{UST.map(v => <option key={v}>{v}</option>)}</select></td><td className="td">{x.household}</td><td className="td text-xs">{fmtDate(x.restrictionEnd)}</td></tr>)}</tbody></Table>}
+      {tab === 'Waitlist' && <Table><thead className="border-b border-line"><tr><th className="th">Applicant</th><th className="th">Household</th><th className="th">Income</th><th className="th">AMI</th><th className="th">Preference</th><th className="th">Applied</th><th className="th">Status</th><th className="th" /></tr></thead>
+        <tbody className="divide-y divide-line">{[...s.applicants].sort((a, b) => a.applied.localeCompare(b.applied)).map(x => <tr key={x.id}><td className="td"><div className="font-medium">{x.name}</div><div className="text-xs text-slate2">{x.email}</div></td><td className="td">{x.household}</td><td className="td">{money(x.income)}</td><td className="td"><Badge tone="blue">{x.ami}</Badge></td><td className="td text-xs">{x.preference}</td><td className="td text-xs">{fmtDate(x.applied)}</td>
+          <td className="td"><select aria-label="Applicant status" className="inp py-1 text-xs" value={x.status} onChange={e => setApp(x.id, q => { q.status = e.target.value as Applicant['status'] })}>{AST.map(v => <option key={v}>{v}</option>)}</select></td>
+          <td className="td">{['Waitlisted', 'Pre-qualified'].includes(x.status) && <button className="btn btn-ghost btn-sm" onClick={() => setOffer(x.id)}>Offer unit</button>}</td></tr>)}</tbody></Table>}
+      {tab === 'Annual compliance' && <div className="space-y-4"><div className="card p-4 text-sm text-slate2">Occupied BMR units must be recertified each year for income and household size. Overdue and upcoming recertifications:</div>
+        <Table><thead className="border-b border-line"><tr><th className="th">Unit</th><th className="th">Household</th><th className="th">Recert due</th><th className="th">Status</th><th className="th" /></tr></thead>
+          <tbody className="divide-y divide-line">{[...overdue, ...soon, ...s.units.filter(x => x.status === 'Occupied' && !overdue.includes(x) && !soon.includes(x))].map(x => { const d = diffDays(x.recertDue, today()); return <tr key={x.id}><td className="td font-medium">{x.address}</td><td className="td">{x.household}</td><td className="td">{fmtDate(x.recertDue)}</td><td className="td"><Badge tone={d < 0 ? 'red' : d <= 60 ? 'amber' : 'green'}>{d < 0 ? `${-d} days overdue` : d <= 60 ? `Due in ${d} days` : 'Current'}</Badge></td><td className="td text-right"><button className="btn btn-ghost btn-sm" onClick={() => setRecert(x.id)}>Mark recert complete</button></td></tr> })}</tbody></Table>
+        <p className="text-xs text-slate2">{vacant.length} vacant unit(s) available for the next offer.</p></div>}
+      {m === 'unit' && <Modal title="Add BMR unit" onClose={() => setM(null)} footer={<><button className="btn btn-ghost" onClick={() => setM(null)}>Cancel</button><button form="uf" className="btn btn-primary">Add unit</button></>}>
+        <form id="uf" className="grid gap-3 sm:grid-cols-2" onSubmit={e => { e.preventDefault(); update(st => { st.units.unshift({ id: uid(), ...u, status: 'Vacant — listing', household: '—', recertDue: addDays(today(), 365), restrictionEnd: addDays(today(), 365 * 55), compliant: true }) }); toast('Unit added'); setM(null) }}>
+          <Field label="Address *" className="sm:col-span-2"><input required className="inp" value={u.address} onChange={e => setU({ ...u, address: e.target.value })} /></Field>
+          <Field label="Jurisdiction"><select className="inp" value={u.jurisdiction} onChange={e => setU({ ...u, jurisdiction: e.target.value })}>{['County of Alder Valley', 'City of Marlow Bay', 'City of Santa Elmora'].map(x => <option key={x}>{x}</option>)}</select></Field>
+          <Field label="AMI level"><select className="inp" value={u.ami} onChange={e => setU({ ...u, ami: e.target.value as BmrUnit['ami'] })}>{['Very Low', 'Low', 'Moderate'].map(x => <option key={x}>{x}</option>)}</select></Field>
+          <Field label="Bedrooms"><input type="number" min={0} className="inp" value={u.bedrooms} onChange={e => setU({ ...u, bedrooms: +e.target.value })} /></Field>
+          <Field label="Type"><select className="inp" value={u.type} onChange={e => setU({ ...u, type: e.target.value as BmrUnit['type'] })}><option>Rental</option><option>Ownership</option></select></Field></form></Modal>}
+      {m === 'app' && <Modal title="Add applicant" onClose={() => setM(null)} footer={<><button className="btn btn-ghost" onClick={() => setM(null)}>Cancel</button><button form="af" className="btn btn-primary">Add to waitlist</button></>}>
+        <form id="af" className="grid gap-3 sm:grid-cols-2" onSubmit={e => { e.preventDefault(); update(st => { st.applicants.push({ id: uid(), ...a, status: 'Waitlisted', applied: today() }) }); toast('Applicant added'); setM(null) }}>
+          <Field label="Name *"><input required className="inp" value={a.name} onChange={e => setA({ ...a, name: e.target.value })} /></Field><Field label="Email *"><input required type="email" className="inp" value={a.email} onChange={e => setA({ ...a, email: e.target.value })} /></Field>
+          <Field label="Household size"><input type="number" min={1} className="inp" value={a.household} onChange={e => setA({ ...a, household: +e.target.value })} /></Field><Field label="Annual income ($)"><input type="number" className="inp" value={a.income} onChange={e => setA({ ...a, income: +e.target.value })} /></Field>
+          <Field label="AMI category"><select className="inp" value={a.ami} onChange={e => setA({ ...a, ami: e.target.value as Applicant['ami'] })}>{['Very Low', 'Low', 'Moderate'].map(x => <option key={x}>{x}</option>)}</select></Field>
+          <Field label="Preference"><select className="inp" value={a.preference} onChange={e => setA({ ...a, preference: e.target.value })}>{['Local resident', 'Local worker', 'Senior (62+)', 'None'].map(x => <option key={x}>{x}</option>)}</select></Field></form></Modal>}
+      {ap && <Modal title={`Offer a unit to ${ap.name}`} onClose={() => setOffer(null)}>
+        <p className="mb-3 text-sm text-slate2">Vacant units matching {ap.ami} income. Offering marks the unit as in lease-up and the applicant as Offered.</p>
+        <ul className="space-y-2">{s.units.filter(x => x.status === 'Vacant — listing' || x.status === 'In lease-up').map(x => <li key={x.id}><button className="card flex w-full items-center justify-between p-3 text-left hover:border-coral" onClick={() => { update(st => { st.applicants.find(z => z.id === ap.id)!.status = 'Offered'; const un = st.units.find(z => z.id === x.id)!; un.status = 'In lease-up'; un.household = `${ap.household} persons (${ap.name.split(' ')[1]})` }); toast(`Unit offered to ${ap.name}`); setOffer(null) }}><span><b>{x.address}</b><br /><span className="text-xs text-slate2">{x.bedrooms} BR · {x.type} · {x.ami}</span></span><Badge tone={x.ami === ap.ami ? 'green' : 'gray'}>{x.ami === ap.ami ? 'AMI match' : 'Different AMI'}</Badge></button></li>)}</ul></Modal>}
+      {recert && <Confirm title="Mark recertification complete?" body="Records that income and household size were verified and sets the next due date one year out." confirmLabel="Mark complete" onClose={() => setRecert(null)} onConfirm={() => { setUnit(recert, q => { q.recertDue = addDays(today(), 365); q.compliant = true }); toast('Recertification recorded') }} />}
+    </div>
+  )
+}
